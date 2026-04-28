@@ -1,0 +1,693 @@
+/* Reset */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    background: #f3f4f6;
+    color: #111827;
+}
+
+/* Logo */
+.logo-img {
+    height: 75px;
+    cursor: pointer;
+}
+
+/* Navbar */
+.navbar {
+    background: #111827;
+    color: white;
+    padding: 14px 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-left,
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.navbar a:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.logo {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.logout {
+    background: #dc2626;
+}
+
+.logout:hover {
+    background: #b91c1c;
+}
+
+/* Container */
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+/* Card */
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* Header */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+/* Button */
+.button {
+    background: #2563eb;
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.button:hover {
+    background: #1d4ed8;
+}
+
+/* Table */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #f9fafb;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    font-size: 14px;
+}
+
+th {
+    font-weight: 600;
+    color: #6b7280;
+}
+
+tbody tr {
+    border-top: 1px solid #e5e7eb;
+    transition: background 0.15s;
+    cursor: pointer;
+}
+
+tbody tr:hover {
+    background: #f3f4f6;
+}
+
+/* Image */
+.thumbnail {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.no-image {
+    width: 48px;
+    height: 48px;
+    background: #e5e7eb;
+    border-radius: 6px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+}
+
+/* Empty state */
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: #6b7280;
+}
+
+/* Form */
+.form {
+    max-width: 400px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: #374151;
+}
+
+input[type="text"],
+input[type="password"] {
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+.checkbox label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Главная страница */
+
+.buttons-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.big-button {
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    text-align: center;
+}
+
+.search-block {
+    background: #f9fafb;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+.username {
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+/* Inline search */
+.search-form-inline input {
+    padding: 6px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 180px;
+}
+
+.search-form-inline input:focus {
+    outline: none;
+    border-color: #2563eb;
+}
+
+/* Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+/* Textarea */
+textarea {
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    resize: vertical;
+}
+
+/* File section */
+.file-section {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+}
+
+.file-section label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.file-section small {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+/* File list */
+.file-list {
+    margin-top: 10px;
+    font-size: 13px;
+}
+
+/* Buttons */
+.form-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+}
+
+.button.secondary {
+    background: #6b7280;
+}
+
+.button.secondary:hover {
+    background: #4b5563;
+}
+
+/* Центрирование формы */
+.form-card {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* Grid шире */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+/* Превью изображений */
+.image-preview {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.preview-img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+/* Видео список */
+.file-list {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* Layout */
+.part-layout {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.part-images {
+    flex: 0 0 400px;
+}
+
+.part-info {
+    flex: 1;
+    min-width: 300px;
+}
+
+/* Main image */
+.main-image {
+    width: 100%;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* Thumbnails */
+.thumbs {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.thumb {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid #ddd;
+}
+
+/* Info card */
+.info-card {
+    background: #f9fafb;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+/* No image */
+.no-image-big {
+    height: 300px;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: #6b7280;
+}
+
+/* Video */
+.video-section {
+    margin-top: 30px;
+}
+
+.video-grid {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.video-item {
+    width: 300px;
+}
+
+.video-item video {
+    width: 100%;
+    border-radius: 6px;
+}
+
+/* Buttons */
+.button.danger {
+    background: #dc2626;
+}
+
+.button.small {
+    margin-top: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+
+
+
+/* активное состояние */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0,0,0,0.9);
+    z-index: 9999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* кнопка закрытия */
+.close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 32px;
+    cursor: pointer;
+}
+
+/* стрелки */
+.modal-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 40px;
+    color: white;
+    cursor: pointer;
+    user-select: none;
+}
+
+.modal-arrow.left {
+    left: 20px;
+}
+
+.modal-arrow.right {
+    right: 20px;
+}
+
+/* кнопка скачать */
+.modal-actions {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.image-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.image-card {
+    width: 120px;
+    position: relative;
+}
+
+.image-card img {
+    width: 100%;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.image-card.delete img {
+    opacity: 0.4;
+    border: 2px solid #dc2626;
+}
+
+.badge {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    background: #2563eb;
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.image-actions {
+    margin-top: 5px;
+    display: flex;
+    gap: 5px;
+}
+
+.video-grid {
+    display: flex;
+    gap: 15px;
+}
+
+.video-item video {
+    width: 150px;
+    border-radius: 6px;
+}
+
+.video-item.delete video {
+    opacity: 0.4;
+    border: 2px solid #dc2626;
+}
+
+
+/* Login */
+.login-card {
+    max-width: 400px;
+    margin: 60px auto;
+    text-align: center;
+}
+
+/* Error */
+.error {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+/* Badge */
+.badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.badge.admin {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.badge.user {
+    background: #e0f2fe;
+    color: #075985;
+}
+
+.flash-container {
+    margin-bottom: 15px;
+}
+
+.flash {
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.flash.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.flash.success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* Кол-во товаров */
+.items-badge {
+    background: #2563eb;
+    color: white;
+    border-radius: 12px;
+    padding: 2px 8px;
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+/* Скидка */
+.discount {
+    color: #dc2626;
+}
+
+/* Итог */
+.positive {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+/* Инфо */
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.info-label {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+/* Удаленный товар */
+.deleted {
+    color: #9ca3af;
+    font-size: 12px;
+    margin-left: 6px;
+}
+
+/* Статусы */
+.status.ok {
+    color: #16a34a;
+}
+
+.status.bad {
+    color: #dc2626;
+}
+
+/* Итоги */
+.summary-card {
+    max-width: 400px;
+    margin-left: auto;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.summary-row.total {
+    font-weight: bold;
+    font-size: 16px;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 10px;
+}
+
+.search-container { position: relative; }
+
+.search-results {
+    position: absolute;
+    background: white;
+    border: 1px solid #ddd;
+    width: 100%;
+    z-index: 100;
+}
+
+.search-item {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.search-item:hover {
+    background: #f3f4f6;
+}

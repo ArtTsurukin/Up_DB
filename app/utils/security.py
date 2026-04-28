@@ -1,11 +1,10 @@
-import argon2
-import jwt
-import datetime
-from flask import current_app
+import os
 from functools import wraps
-from flask import request, session, jsonify, redirect
+from flask import session, redirect, request, current_app
+import argon2
 
 
+# Хеширование паролей
 class PasswordHasher:
     def __init__(self):
         self.hasher = argon2.PasswordHasher(
@@ -22,82 +21,85 @@ class PasswordHasher:
     def verify_password(self, hashed_password: str, password: str) -> bool:
         try:
             return self.hasher.verify(hashed_password, password)
-        except (argon2.exceptions.VerifyMismatchError,
-                argon2.exceptions.VerificationError,
-                argon2.exceptions.InvalidHashError):
+        except (
+            argon2.exceptions.VerifyMismatchError,
+            argon2.exceptions.VerificationError,
+            argon2.exceptions.InvalidHashError
+        ):
             return False
 
 
-def create_access_token(user_id):
-    expires = datetime.datetime.utcnow() + current_app.config["JWT_ACCESS_TOKEN_EXPIRES"]
-    token = jwt.encode({
-        'user_id': user_id,
-        'exp': expires,
-        'type': 'access'
-    }, current_app.config['SECRET_KEY'], algorithm='HS256')
-    return token
-
-
-def create_refresh_token(user_id):
-    expires = datetime.datetime.utcnow() + current_app.config["JWT_REFRESH_TOKEN_EXPIRES"]
-    token = jwt.encode({
-        'user_id': user_id,
-        'exp': expires,
-        'type': 'refresh'
-    }, current_app.config['SECRET_KEY'], algorithm='HS256')
-    return token
-
-
-def admin_required(f):
+# Декоратор проверки авторизации
+def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        from app.models import User  # Локальный импорт чтобы избежать циклической зависимости
+        from app.models import User
 
-        token = request.headers.get('Authorization')
+        user_id = session.get('user_id')
 
-        if not token:
-            # Check session for web requests
-            if 'user_id' not in session:
-                return redirect('/login')
+        if not user_id:
+            return redirect('/login')
 
-            user = User.query.get(session['user_id'])
-            if not user or user.login != 'admin':
-                return redirect('/login')
-
-            return f(*args, **kwargs)
-
-        # Check JWT token for API requests
-        try:
-            if token.startswith('Bearer '):
-                token = token[7:]
-
-            payload = jwt.decode(token, current_app.config['SECRET_KEY'], algorithms=['HS256'])
-            user = User.query.get(payload['user_id'])
-
-            if not user or user.login != 'admin':
-                return jsonify({'error': 'Admin access required'}), 403
-
-        except jwt.ExpiredSignatureError:
-            return jsonify({'error': 'Token expired'}), 401
-        except jwt.InvalidTokenError:
-            return jsonify({'error': 'Invalid token'}), 401
+        user = User.query.get(user_id)
+        if not user:
+            session.clear()
+            return redirect('/login')
 
         return f(*args, **kwargs)
 
     return decorated_function
 
 
+# Декоратор проверки админа
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        from app.models import User
+
+        user_id = session.get('user_id')
+
+        if not user_id:
+            return redirect('/login')
+
+        user = User.query.get(user_id)
+
+        if not user:
+            session.clear()
+            return redirect('/login')
+
+        if not getattr(user, "is_admin", False):
+            return "Access denied", 403
+
+        return f(*args, **kwargs)
+
+    return decorated_function
+
+
+# Создание admin пользователя при первом запуске
 def create_admin_user():
-    from app.extensions import db
+    from app.extensions import db, password_hasher
     from app.models import User
 
-    admin = User.query.filter_by(login='admin').first()
-    if not admin:
-        password_hasher = PasswordHasher()
-        password_hash = password_hasher.hash_password("ojG!45_jVp")
-        admin = User(
-            login='admin',
-            password=password_hash
-        )
-        db.session.add(admin)
-        db.session.commit()
+    admin_login = os.getenv("ADMIN_LOGIN")
+    admin_password = os.getenv("ADMIN_PASSWORD")
+
+    if not admin_login or not admin_password:
+        raise ValueError("ADMIN_LOGIN and ADMIN_PASSWORD must be set")
+
+    existing_admin = User.query.filter_by(login=admin_login).first()
+
+    if existing_admin:
+        return
+
+    password_hash = password_hasher.hash_password(admin_password)
+
+    admin = User(
+        login=admin_login,
+        password_hash=password_hash,
+        is_admin=True
+    )
+
+    db.session.add(admin)
+    db.session.commit()
+
+    current_app.logger.info("Admin user created successfully")

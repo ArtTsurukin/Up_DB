@@ -1,99 +1,126 @@
 import os
 import uuid
+import shutil
 from flask import current_app
 from werkzeug.utils import secure_filename
-from PIL import Image
 
 
 def allowed_file(filename):
-    return '.' in filename and \
+    return (
+        '.' in filename and
         filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+    )
 
 
 def allowed_video(filename):
-    return '.' in filename and \
+    return (
+        '.' in filename and
         filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_VIDEO_EXTENSIONS']
-
-
-def get_upload_path(part_id=None):
-    if part_id:
-        # Путь к конкретной папке детали
-        upload_path = os.path.join(
-            current_app.root_path,
-            current_app.config['UPLOAD_FOLDER'],
-            str(part_id)
-        )
-    else:
-        # Общий путь (для временных файлов или других целей)
-        upload_path = os.path.join(
-            current_app.root_path,
-            current_app.config['UPLOAD_FOLDER']
-        )
-
-    os.makedirs(upload_path, exist_ok=True)
-    return upload_path
-
-
-def get_video_upload_path(part_id):
-    """Получает путь к папке video для конкретной детали"""
-    video_path = os.path.join(
-        current_app.root_path,
-        current_app.config['UPLOAD_FOLDER'],
-        str(part_id),
-        'video'
     )
-    os.makedirs(video_path, exist_ok=True)
-    return video_path
+
+
+def get_part_folder(part_id):
+    return os.path.join(
+        current_app.root_path,
+        "static",
+        "uploads",
+        "parts",
+        str(part_id)
+    )
+
+
+def get_images_folder(part_id):
+    return get_part_folder(part_id)
+
+
+def get_videos_folder(part_id):
+    return os.path.join(get_part_folder(part_id), "video")
+
+
+def ensure_part_directories(part_id):
+    os.makedirs(get_images_folder(part_id), exist_ok=True)
+    os.makedirs(get_videos_folder(part_id), exist_ok=True)
+
+
+def save_images(files, part_id):
+    from app.models import PartImage
+    from app.extensions import db
+
+    saved_images = []
+    folder = get_images_folder(part_id)
+
+    for i, image_file in enumerate(files):
+        if image_file and allowed_file(image_file.filename):
+            filename = generate_unique_filename(image_file.filename)
+            path = os.path.join(folder, filename)
+
+            image_file.save(path)
+
+            image = PartImage(
+                part_id=part_id,
+                filename=filename,
+                is_main=(i == 0)
+            )
+
+            db.session.add(image)
+            saved_images.append(image)
+
+    return saved_images
+
+
+def save_videos(files, part_id):
+    from app.models import PartVideo
+    from app.extensions import db
+
+    saved_videos = []
+    folder = get_videos_folder(part_id)
+
+    for video_file in files:
+        if video_file and allowed_video(video_file.filename):
+            filename = generate_unique_filename(video_file.filename)
+            path = os.path.join(folder, filename)
+
+            video_file.save(path)
+
+            video = PartVideo(
+                part_id=part_id,
+                filename=filename,
+                original_filename=video_file.filename
+            )
+
+            db.session.add(video)
+            saved_videos.append(video)
+
+    return saved_videos
+
+
+def delete_part_folder(part_id):
+    try:
+        folder = get_part_folder(part_id)
+        if os.path.exists(folder):
+            shutil.rmtree(folder)
+    except Exception as e:
+        current_app.logger.error(f"Delete folder error: {e}")
+
+
+def delete_image_file(part_id, filename):
+    try:
+        path = os.path.join(get_images_folder(part_id), filename)
+        if os.path.exists(path):
+            os.remove(path)
+    except Exception as e:
+        current_app.logger.error(f"Delete image error: {e}")
+
+
+def delete_video_file(part_id, filename):
+    try:
+        path = os.path.join(get_videos_folder(part_id), filename)
+        if os.path.exists(path):
+            os.remove(path)
+    except Exception as e:
+        current_app.logger.error(f"Delete video error: {e}")
 
 
 def generate_unique_filename(original_filename):
     ext = original_filename.rsplit('.', 1)[1].lower()
-    unique_id = uuid.uuid4().hex
-    return f"{unique_id}.{ext}"
-
-
-def delete_part_folder(part_id):
-    """Удаляет папку с изображениями и видео детали"""
-    try:
-        folder_path = os.path.join(
-            current_app.root_path,
-            current_app.config['UPLOAD_FOLDER'],
-            str(part_id)
-        )
-        if os.path.exists(folder_path):
-            import shutil
-            shutil.rmtree(folder_path)
-            return True
-    except Exception as e:
-        print(f"Ошибка при удалении папки: {e}")
-        return False
-
-
-def delete_image_file(part_id, filename):
-    """Удаляет конкретный файл изображения"""
-    try:
-        file_path = os.path.join(
-            get_upload_path(part_id),
-            filename
-        )
-        if os.path.exists(file_path):
-            os.remove(file_path)
-            return True
-    except Exception as e:
-        print(f"Ошибка при удалении файла: {e}")
-        return False
-
-
-def delete_video_file(part_id, filename):
-    """Удаляет конкретный видео файл"""
-    try:
-        file_path = os.path.join(
-            get_video_upload_path(part_id),
-            filename
-        )
-        if os.path.exists(file_path):
-            os.remove(file_path)
-            return True
-    except Exception as e:
-        print(f"Ошибка при удалении видео файла: {e}")
-        return False
+    return f"{uuid.uuid4().hex}.{ext}"

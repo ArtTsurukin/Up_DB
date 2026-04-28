@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UP_DB{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+{% if session.user_id %}
+<nav class="navbar">
+    <div class="nav-left">
+    <a href="/">
+        <img src="{{ url_for('static', filename='up_3.png') }}" class="logo-img">
+    </a>
+    </div>
+
+    <div class="nav-right">
+        <a href="/parts">Детали</a>
+        <a href="/parts/new_part">Добавить деталь</a>
+        <a href="/sales">Журнал продаж</a>
+        <a href="/sales/new">Новая продажа</a>
+        <a href="/change-password">Сменить пароль</a>
+        <a href="/users">Пользователи</a>
+        <span class="username">{{ session.username }}</span>
+        <a href="/logout" class="logout">Выйти</a>
+    </div>
+</nav>
+{% endif %}
+
+
+
+<main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+    {% block content %}
+    {% endblock %}
+</main>
+
+</body>
+</html>

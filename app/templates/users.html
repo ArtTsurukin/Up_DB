@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи{% endblock %}
+
+{% block content %}
+
+<div class="card">
+
+    <div class="page-header">
+        <h2>Пользователи</h2>
+        <a href="/users/new" class="button">+ Создать</a>
+    </div>
+
+    {% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Логин</th>
+                <th>Роль</th>
+                <th></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for user in users %}
+            <tr>
+
+                <td>{{ user.id }}</td>
+
+                <td>
+                    <strong>{{ user.login }}</strong>
+                </td>
+
+                <!-- ВОТ РОЛЬ -->
+                <td>
+                    {{ "Admin" if user.is_admin else "User" }}
+                </td>
+
+                <!-- ДЕЙСТВИЯ -->
+                <td style="text-align:right;">
+                    <form action="/users/{{ user.id }}/delete" method="POST" onsubmit="return confirm('Удалить пользователя?')">
+                        <button type="submit" class="button danger small">
+                            Удалить
+                        </button>
+                    </form>
+                </td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+        <div class="empty">Нет пользователей</div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

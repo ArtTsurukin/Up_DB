@@ -1,13 +1,42 @@
-from flask import Blueprint, render_template, request, redirect, jsonify, session
+from flask import Blueprint, render_template, request, redirect, current_app, jsonify
 from app.extensions import db
 from app.models import Sale, SaleItem, Part
 from app.utils.security import admin_required
 from app.utils.file_handling import delete_part_folder, delete_image_file, delete_video_file
 from datetime import datetime
-import math
+from sqlalchemy import or_
 
 sales_bp = Blueprint('sales', __name__)
 
+
+def parse_int(value, field_name):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"Invalid {field_name}")
+
+
+def calculate_discount(total, discount_type, discount_value):
+    if discount_type == "percent" and discount_value > 0:
+        return int(total * (discount_value / 100))
+    elif discount_type == "fixed" and discount_value > 0:
+        return discount_value
+    return 0
+
+
+def delete_part_completely(part):
+    """Удаляет деталь и файлы (без commit!)"""
+    for image in part.images:
+        delete_image_file(part.id, image.filename)
+
+    for video in part.videos:
+        delete_video_file(part.id, video.filename)
+
+    delete_part_folder(part.id)
+    db.session.delete(part)
+
+
+# routes
 
 @sales_bp.route("/sales", methods=["GET"])
 @admin_required
@@ -27,151 +56,129 @@ def new_sale():
 @admin_required
 def create_sale():
     try:
-        # Получаем данные из формы
-        discount_type = request.form.get('discount_type')
-        discount_value = int(request.form.get('discount_value', 0))
-        transport_company = request.form.get('transport_company', '')
-        tracking_number = request.form.get('tracking_number', '')
+        discount_type = request.form.get("discount_type")
+        discount_value = parse_int(
+            request.form.get("discount_value", 0),
+            "discount_value"
+        )
 
-        # Получаем товары из формы
-        part_ids = request.form.getlist('part_id[]')
-        quantities = request.form.getlist('quantity[]')
+        transport_company = request.form.get("transport_company")
+        tracking_number = request.form.get("tracking_number")
+
+        payment_type = request.form.get("payment_type")
+        comment = request.form.get("comment")
+
+        part_ids = request.form.getlist("part_id[]")
+        quantities = request.form.getlist("quantity[]")
 
         if not part_ids:
-            return "Не выбраны товары для продажи", 400
+            return "No items selected", 400
 
-        # Создаем продажу
         sale = Sale(
             discount_type=discount_type,
             discount_value=discount_value,
             transport_company=transport_company,
-            tracking_number=tracking_number
+            tracking_number=tracking_number,
+            payment_type=payment_type,
+            comment=comment,
+            total_amount=0,
+            final_amount=0
         )
 
         db.session.add(sale)
         db.session.flush()
 
-        # Добавляем товары в продажу и обновляем остатки
         total_amount = 0
-        parts_to_delete = []
 
         for i, part_id in enumerate(part_ids):
-            part = Part.query.get(int(part_id))
-            quantity = int(quantities[i])
+            part = db.session.get(Part, int(part_id))
+            quantity = parse_int(quantities[i], "quantity")
 
-            if part and quantity > 0:
-                if quantity > part.quantity:
-                    return f"Недостаточно товара: {part.name}. В наличии: {part.quantity}", 400
+            if not part or quantity <= 0:
+                continue
 
-                item_total = part.price_out * quantity
-                total_amount += item_total
+            if quantity > part.quantity:
+                return f"Not enough stock: {part.name}", 400
 
-                # Создаем запись о продаже с сохранением данных о детали
-                sale_item = SaleItem(
-                    sale_id=sale.id,
-                    part_id=part.id,
-                    quantity=quantity,
-                    unit_price=part.price_out,
-                    total_price=item_total,
-                    part_name=part.name,  # Сохраняем название
-                    part_car=part.car,  # Сохраняем авто
-                    part_number=part.part_number  # Сохраняем артикул
-                )
-                db.session.add(sale_item)
+            item_total = part.price_out * quantity
+            total_amount += item_total
 
-                # Обновляем количество на складе
-                part.quantity -= quantity
+            sale_item = SaleItem(
+                sale_id=sale.id,
+                part_id=part.id,
+                quantity=quantity,
+                unit_price=part.price_out,
+                total_price=item_total,
+                part_name=part.name,
+                part_car=part.car,
+                part_number=part.part_number
+            )
 
-                # Если товар закончился, помечаем для удаления
-                if part.quantity == 0:
-                    parts_to_delete.append(part)
+            db.session.add(sale_item)
 
-        # Рассчитываем скидку
-        if discount_type == 'percent' and discount_value > 0:
-            discount_amount = math.ceil(total_amount * (discount_value / 100))
-        elif discount_type == 'fixed' and discount_value > 0:
-            discount_amount = discount_value
-        else:
-            discount_amount = 0
+            # 📦 списание товара
+            part.quantity -= quantity
 
-        final_amount = total_amount - discount_amount
+            # ❗ важно: проверка внутри цикла
+            if part.quantity == 0:
+                part.is_active = False
+
+        # расчёт скидки
+        discount_amount = calculate_discount(
+            total_amount,
+            discount_type,
+            discount_value
+        )
 
         sale.total_amount = total_amount
-        sale.final_amount = final_amount
+        sale.final_amount = total_amount - discount_amount
 
         db.session.commit()
 
-        # Удаляем детали, которые закончились (файлы и записи из parts)
-        for part in parts_to_delete:
-            delete_part_completely(part.id)
-
-        return redirect('/sales')
+        return redirect("/sales")
 
     except Exception as e:
         db.session.rollback()
-        return f"Ошибка при создании продажи: {str(e)}", 400
-
-
-def delete_part_completely(part_id):
-    """Полностью удаляет деталь со всеми файлами, но данные остаются в продажах"""
-    try:
-        part = Part.query.get(part_id)
-        if not part:
-            return
-
-        # Удаляем файлы изображений с диска
-        for image in part.images:
-            delete_image_file(part.id, image.filename)
-
-        # Удаляем файлы видео с диска
-        for video in part.videos:
-            delete_video_file(part.id, video.filename)
-
-        # Удаляем папку детали полностью
-        delete_part_folder(part.id)
-
-        # Удаляем деталь из БД (данные остаются в sale_items через part_name, part_car, part_number)
-        db.session.delete(part)
-        db.session.commit()
-
-    except Exception as e:
-        db.session.rollback()
-        print(f"Ошибка при удалении детали: {e}")
+        current_app.logger.error(f"Create sale error: {e}")
+        return "Internal server error", 500
 
 
 @sales_bp.route("/sales/<int:sale_id>", methods=["GET"])
 @admin_required
 def sale_detail(sale_id):
-    sale = Sale.query.get_or_404(sale_id)
+    sale = db.session.get(Sale, sale_id)
+
+    if not sale:
+        return "Sale not found", 404
+
     return render_template("sale_detail.html", sale=sale)
 
 
 @sales_bp.route("/api/parts/search", methods=["GET"])
 @admin_required
 def search_parts():
-    query = request.args.get('q', '')
+    query = request.args.get("q", "")
+
     if not query:
         return jsonify([])
 
     parts = Part.query.filter(
-        db.or_(
-            Part.name.ilike(f'%{query}%'),
-            Part.part_number.ilike(f'%{query}%'),
-            Part.car.ilike(f'%{query}%')
+        or_(
+            Part.name.ilike(f"%{query}%"),
+            Part.part_number.ilike(f"%{query}%"),
+            Part.car.ilike(f"%{query}%")
         ),
         Part.quantity > 0
     ).limit(10).all()
 
-    result = []
-    for part in parts:
-        result.append({
-            'id': part.id,
-            'name': part.name,
-            'part_number': part.part_number,
-            'car': part.car,
-            'price_out': part.price_out,
-            'quantity': part.quantity,
-            'stock_info': f"{part.name} | {part.car} | {part.part_number} | {part.price_out} руб. | В наличии: {part.quantity} шт."
-        })
-
-    return jsonify(result)
+    return jsonify([
+        {
+            "id": p.id,
+            "name": p.name,
+            "part_number": p.part_number,
+            "car": p.car,
+            "price_out": p.price_out,
+            "quantity": p.quantity
+        }
+        for p in parts
+    ])

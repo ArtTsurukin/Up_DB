@@ -1,164 +1,126 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Добавление новой детали</title>
-    <style>
-        .file-section {
-            margin-bottom: 25px;
-            padding: 15px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            background-color: #f9f9f9;
-        }
-        .file-list {
-            margin-top: 10px;
-            padding-left: 20px;
-        }
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
-<body>
-    <h1>Добавление новой детали</h1>
+{% extends "base.html" %}
 
-    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
-        <a href="/parts" style="display: inline-block; padding: 12px 0; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px; flex: 1; text-align: center;">
-            ← Назад к списку
-        </a>
+{% block title %}Добавить деталь{% endblock %}
+
+{% block content %}
+
+<div class="card form-card">
+
+    <div class="page-header">
+        <h2>Добавить деталь</h2>
+        <a href="/parts" class="button">← Назад</a>
     </div>
 
-    <form action="/parts/new_part/added" method="POST" enctype="multipart/form-data" style="max-width: 600px;">
+    <form action="/parts/new_part/added" method="POST" enctype="multipart/form-data" class="form">
+
         <div class="form-grid">
-            <div>
-                <div style="margin-bottom: 15px;">
-                    <label for="name" style="display: block; margin-bottom: 5px; font-weight: bold;">Название детали:</label>
-                    <input type="text" id="name" name="name" required
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                </div>
 
-                <div style="margin-bottom: 15px;">
-                    <label for="car" style="display: block; margin-bottom: 5px; font-weight: bold;">Авто:</label>
-                    <input type="text" id="car" name="car" required
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                </div>
-
-                <div style="margin-bottom: 15px;">
-                    <label for="part_number" style="display: block; margin-bottom: 5px; font-weight: bold;">Кат. номер:</label>
-                    <input type="text" id="part_number" name="part_number" required
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                </div>
+            <div class="form-group">
+                <label>Название</label>
+                <input type="text" name="name" required>
             </div>
 
-            <div>
-                <div style="margin-bottom: 15px;">
-                    <label for="quantity" style="display: block; margin-bottom: 5px; font-weight: bold;">Количество:</label>
-                    <input type="number" id="quantity" name="quantity" min="1" value="1" required
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                </div>
-
-                <div style="margin-bottom: 15px;">
-                    <label for="price_in" style="display: block; margin-bottom: 5px; font-weight: bold;">Цена закупки:</label>
-                    <input type="number" id="price_in" name="price_in" min="0" required
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                </div>
-
-                <div style="margin-bottom: 15px;">
-                    <label for="price_out" style="display: block; margin-bottom: 5px; font-weight: bold;">Цена продажи:</label>
-                    <input type="number" id="price_out" name="price_out" min="0" required
-                           style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-                </div>
+            <div class="form-group">
+                <label>Авто</label>
+                <input type="text" name="car" required>
             </div>
+
+            <div class="form-group">
+                <label>Кат. номер</label>
+                <input type="text" name="part_number" required>
+            </div>
+
+            <div class="form-group">
+                <label>Количество</label>
+                <input type="number" name="quantity" min="1" value="1" required>
+            </div>
+
+            <div class="form-group">
+                <label>Цена закупки</label>
+                <input type="number" name="price_in" min="0" required>
+            </div>
+
+            <div class="form-group">
+                <label>Цена продажи</label>
+                <input type="number" name="price_out" min="0" required>
+            </div>
+
         </div>
 
-        <div style="margin-bottom: 15px;">
-            <label for="description" style="display: block; margin-bottom: 5px; font-weight: bold;">Комментарии:</label>
-            <textarea id="description" name="description" rows="7"
-                      style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+        <div class="form-group">
+            <label>Комментарии</label>
+            <textarea name="description" rows="5"></textarea>
         </div>
 
-        <!-- Секция загрузки изображений -->
+        <!-- Изображения -->
         <div class="file-section">
-            <label for="images" style="display: block; margin-bottom: 5px; font-weight: bold;">Изображения детали:</label>
-            <input type="file" id="images" name="images" accept="image/*" multiple
-                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-            <small style="color: #666;">
-                Допустимые форматы: JPG, PNG, HEIC, WEBP. Максимальный размер: 20MB на файл.
-                Можно выбрать несколько файлов (максимум 20)
-            </small>
-            <div id="image-file-list" class="file-list"></div>
+            <label>Изображения</label>
+            <input type="file" id="images" name="images" accept="image/*" multiple>
+
+            <div id="image-preview" class="image-preview"></div>
         </div>
 
-        <!-- Секция загрузки видео -->
+        <!-- Видео -->
         <div class="file-section">
-            <label for="videos" style="display: block; margin-bottom: 5px; font-weight: bold;">Видео детали:</label>
-            <input type="file" id="videos" name="videos" accept="video/*" multiple
-                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
-            <small style="color: #666;">
-                Допустимые форматы: MP4, AVI, MOV, WMV, FLV, WEBM, MKV. Максимальный размер: 100MB на файл.
-                Можно выбрать несколько файлов (максимум 5)
-            </small>
-            <div id="video-file-list" class="file-list"></div>
+            <label>Видео</label>
+            <input type="file" id="videos" name="videos" accept="video/*" multiple>
+
+            <div id="video-info" class="file-list"></div>
         </div>
 
-        <div style="display: flex; gap: 10px;">
-            <button type="submit" style="padding: 12px 0; background-color: #28a745; color: white; border: none; border-radius: 4px; flex: 1; cursor: pointer;">
-                Добавить деталь
-            </button>
-            <button type="reset" style="padding: 12px 0; background-color: #6c757d; color: white; border: none; border-radius: 4px; flex: 1; cursor: pointer;">
-                Очистить
-            </button>
-            <a href="/parts" style="display: inline-block; padding: 12px 0; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px; flex: 1; text-align: center;">
-                Отмена
-            </a>
+        <div class="form-actions">
+            <button type="submit" class="button">Сохранить</button>
+            <button type="reset" class="button secondary">Очистить</button>
+            <a href="/parts" class="button secondary">Отмена</a>
         </div>
+
     </form>
 
-    <script>
-        // Обработчик для изображений
-        document.getElementById('images').addEventListener('change', function(e) {
-            const fileList = document.getElementById('image-file-list');
-            fileList.innerHTML = '';
+</div>
 
-            if (this.files.length > 0) {
-                const list = document.createElement('ul');
-                list.style.paddingLeft = '20px';
-                list.style.marginTop = '10px';
+<script>
+/* Превью изображений */
+document.getElementById('images').addEventListener('change', function() {
+    const preview = document.getElementById('image-preview');
+    preview.innerHTML = '';
 
-                for (let i = 0; i < this.files.length; i++) {
-                    const listItem = document.createElement('li');
-                    listItem.textContent = this.files[i].name + ' (' + (this.files[i].size / 1024 / 1024).toFixed(2) + ' MB)';
-                    list.appendChild(listItem);
-                }
+    const files = this.files;
 
-                fileList.appendChild(list);
-            }
-        });
+    if (!files.length) return;
 
-        // Обработчик для видео
-        document.getElementById('videos').addEventListener('change', function(e) {
-            const fileList = document.getElementById('video-file-list');
-            fileList.innerHTML = '';
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
 
-            if (this.files.length > 0) {
-                const list = document.createElement('ul');
-                list.style.paddingLeft = '20px';
-                list.style.marginTop = '10px';
+        if (!file.type.startsWith('image/')) continue;
 
-                for (let i = 0; i < this.files.length; i++) {
-                    const listItem = document.createElement('li');
-                    listItem.textContent = this.files[i].name + ' (' + (this.files[i].size / 1024 / 1024).toFixed(2) + ' MB)';
-                    list.appendChild(listItem);
-                }
+        const reader = new FileReader();
 
-                fileList.appendChild(list);
-            }
-        });
-    </script>
-</body>
-</html>
+        reader.onload = function(e) {
+            const img = document.createElement('img');
+            img.src = e.target.result;
+            img.classList.add('preview-img');
+            preview.appendChild(img);
+        }
+
+        reader.readAsDataURL(file);
+    }
+});
+
+/* Информация о видео */
+document.getElementById('videos').addEventListener('change', function() {
+    const info = document.getElementById('video-info');
+    info.innerHTML = '';
+
+    const files = this.files;
+
+    if (!files.length) return;
+
+    for (let i = 0; i < files.length; i++) {
+        const div = document.createElement('div');
+        div.textContent = files[i].name;
+        info.appendChild(div);
+    }
+});
+</script>
+
+{% endblock %}
